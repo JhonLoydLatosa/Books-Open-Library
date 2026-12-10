@@ -1,0 +1,29 @@
+<form class="panel search-panel" id="search-form" novalidate>
+  <div class="search-row">
+    <input type="search" name="q" placeholder="Search by title or author" aria-label="Search Open Library" maxlength="200">
+    <button type="submit" class="button">Search</button>
+  </div>
+  <div class="filters">
+    <label>Search in
+      <select name="type"><option value="all">Everything</option><option value="title">Title</option><option value="author">Author</option></select>
+    </label>
+    <label>Sort by
+      <select name="sort">
+        <option value="">Relevance</option><option value="new">Newest first</option><option value="old">Oldest first</option>
+        <option value="editions">Most editions</option><option value="title">Title</option>
+      </select>
+    </label>
+    <label>Language
+      <select name="language">
+        <option value="">Any</option><option value="eng">English</option><option value="fil">Filipino</option><option value="tgl">Tagalog</option>
+        <option value="spa">Spanish</option><option value="fre">French</option><option value="ger">German</option><option value="jpn">Japanese</option>
+      </select>
+    </label>
+    <label>Year from <input type="number" name="year_from" min="100" max="2100"></label>
+    <label>Year to <input type="number" name="year_to" min="100" max="2100"></label>
+  </div>
+</form>
+<p class="result-count" id="result-count" role="status"></p>
+<div id="results"></div>
+<div class="center"><button type="button" class="button button-soft" id="load-more" hidden>Load more</button></div>
+<p class="attribution">Book data and covers from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p>

@@ -1,0 +1,55 @@
+<div class="settings">
+  <section class="panel">
+    <h2>Profile</h2>
+    <p class="muted">A single local profile. CAHIER has no sign-in.</p>
+    <form id="profile-form" novalidate>
+      <div class="photo-row">
+        <span class="avatar avatar-large" id="photo-preview"></span>
+        <div>
+          <label class="button button-soft file-button">Choose photo
+            <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <button type="button" class="button button-plain" id="photo-remove">Remove photo</button>
+        </div>
+      </div>
+      <label class="field">Display name <input name="full_name" maxlength="100" required></label>
+      <label class="field">Email address <input name="email" type="email" maxlength="255" required></label>
+      <button type="submit" class="button">Save profile</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Appearance</h2>
+    <form id="appearance-form">
+      <label class="field">Theme
+        <select name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Match my device</option></select>
+      </label>
+      <label class="field">Sidebar color
+        <select name="accent"><option value="blue">Blue</option><option value="light-blue">Light blue</option><option value="peach">Peach</option></select>
+      </label>
+      <label class="field">My Library layout
+        <select name="library_view"><option value="table">Table</option><option value="cards">Cards</option></select>
+      </label>
+      <label class="check"><input type="checkbox" name="compact_mode"> Compact spacing</label>
+      <button type="submit" class="button">Save appearance</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Notifications</h2>
+    <form id="notification-form">
+      <label class="check"><input type="checkbox" name="notifications_enabled"> Enable application notifications</label>
+      <label class="check"><input type="checkbox" name="notify_success"> Show confirmation messages after changes</label>
+      <label class="check"><input type="checkbox" name="notify_badge"> Show new activity count on the bell</label>
+      <p class="muted">Error messages are always shown.</p>
+      <button type="submit" class="button">Save notifications</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>About</h2>
+    <p><strong>CAHIER</strong> is a personal library manager: discover books, keep your own collection and track what you read.</p>
+    <p><strong>Technology:</strong> HTML5, CSS3, vanilla JavaScript, Node.js, Express and PostgreSQL.</p>
+    <p>Book information and covers come from <a href="https://openlibrary.org/developers/api" target="_blank" rel="noopener">the Open Library API</a>.</p>
+  </section>
+</div>

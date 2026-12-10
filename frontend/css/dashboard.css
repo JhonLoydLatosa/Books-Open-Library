@@ -1,0 +1,136 @@
+.banner {
+  background: var(--light-blue);
+  color: #10202e;
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: var(--gap);
+  box-shadow: var(--shadow);
+  border-right: 14px solid var(--peach);
+}
+.banner h2 {
+  font-size: 2rem;
+}
+.banner p {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.stats > .loading,
+.stats > .empty {
+  grid-column: 1 / -1;
+}
+.stat {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--gap);
+}
+.stat p,
+.stat strong,
+.stat small {
+  display: block;
+  margin: 0;
+}
+.stat strong {
+  font: bold 1.9rem var(--serif);
+}
+.stat small {
+  color: var(--muted);
+}
+.stat-icon {
+  display: flex;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--light-blue);
+  color: #10202e;
+}
+.stat:nth-child(even) .stat-icon {
+  background: var(--peach);
+}
+.log-reading {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--gap);
+}
+.shelf-book {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.shelf-book > span:not(.cover) {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.shelf-book small {
+  color: var(--muted);
+}
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.activity li {
+  padding: 0.6rem 0 0.6rem 0.8rem;
+  border-left: 3px solid var(--peach);
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.file-button {
+  position: relative;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.file-button:focus-within {
+  outline: 3px solid var(--link);
+}
+.settings form > .muted {
+  margin-bottom: 0.75rem;
+}
