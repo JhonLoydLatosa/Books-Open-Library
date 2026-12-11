@@ -1,8 +1,6 @@
 const { ApiError } = require('./http');
 const { READING_STATUSES, parseId } = require('./validate');
 const db = require('../config/db');
-const CURRENT_USER_ID = require('../config/currentUser');
-
 const BOOK_SELECT = `
   SELECT b.*, c.name AS category_name, (f.id IS NOT NULL) AS is_favorite
   FROM books b LEFT JOIN categories c ON c.id = b.category_id
@@ -14,8 +12,9 @@ const SORTS = {
   year: 'b.publication_year DESC NULLS LAST, LOWER(b.title)',
 };
 
-async function listBooks(filters = {}) {
-  const params = [CURRENT_USER_ID]; const where = [];
+async function listBooks(filters = {}, userId) {
+  const params = [userId]; const where = [];
+  where.push(`b.user_id = $1`);
   const add = (value) => `$${params.push(value)}`;
   const search = typeof filters.search === 'string' ? filters.search.trim().slice(0, 200) : '';
   if (search) { const like = add(`%${search.replace(/[\\%_]/g, '\\$&')}%`); where.push(`(b.title ILIKE ${like} OR b.author ILIKE ${like})`); }
@@ -28,13 +27,13 @@ async function listBooks(filters = {}) {
   return rows;
 }
 
-async function findBook(id, client = db) {
-  const { rows } = await client.query(`${BOOK_SELECT} WHERE b.id = $2`, [CURRENT_USER_ID, id]);
+async function findBook(id, userId, client = db) {
+  const { rows } = await client.query(`${BOOK_SELECT} WHERE b.id = $2 AND b.user_id = $1`, [userId, id]);
   if (!rows[0]) throw new ApiError(404, 'Book not found.');
   return rows[0];
 }
 
-const logActivity = (client, bookId, type, description) =>
+const logActivity = (client, userId, bookId, type, description) =>
   client.query('INSERT INTO activity_logs (user_id, book_id, activity_type, description) VALUES ($1, $2, $3, $4)',
-    [CURRENT_USER_ID, bookId, type, description]);
+    [userId, bookId, type, description]);
 module.exports = { listBooks, findBook, logActivity };

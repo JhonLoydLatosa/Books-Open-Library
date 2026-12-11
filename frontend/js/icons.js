@@ -9,6 +9,7 @@ const PATHS = {
     '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  logout: '<path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   flame:
     '<path d="M12 3s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s0 3 2 3c3 0-1-4 2-9z"/>',

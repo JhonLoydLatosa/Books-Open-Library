@@ -19,7 +19,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    throw new RequestError('Cannot reach the CAHIER server. Is it running?', 0);
+    throw new RequestError('Cannot reach the cahier. server. Is it running?', 0);
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.success) {
@@ -34,6 +34,14 @@ const query = (params = {}) => {
 };
 
 export const api = {
+  login: (credentials) => request('/auth/login', { method: 'POST', body: credentials }),
+  register: (account) => request('/auth/register', { method: 'POST', body: account }),
+  me: () => request('/auth/me'),
+  logout: () => request('/auth/logout', { method: 'POST' }),
+  forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token, password) => request('/auth/reset-password', { method: 'POST', body: { token, password } }),
+  searchHistory: () => request('/search-history'),
+  clearSearchHistory: () => request('/search-history', { method: 'DELETE' }),
   books: (params) => request(`/books${query(params)}`),
   book: (id) => request(`/books/${id}`),
   createBook: (book) => request('/books', { method: 'POST', body: book }),
@@ -54,3 +62,4 @@ export const api = {
   settings: () => request('/settings'),
   saveSettings: (settings) => request('/settings', { method: 'PUT', body: settings }),
 };
+

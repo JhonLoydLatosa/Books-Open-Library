@@ -5,6 +5,7 @@ const env = require('./config/env');
 const db = require('./config/db');
 const { ok } = require('./utils/http');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const { requireAuth } = require('./middleware/authMiddleware');
 
 const app = express();
 app.disable('x-powered-by');
@@ -35,13 +36,15 @@ app.get('/api/health', async (req, res) => {
   await db.query('SELECT 1');
   ok(res, { database: 'connected' });
 });
-app.use('/api/books', require('./routes/bookRoutes'));
-app.use('/api/openlibrary', require('./routes/openLibraryRoutes'));
-app.use('/api/favorites', require('./routes/favoriteRoutes'));
-app.use('/api/categories', require('./routes/categoryRoutes'));
-app.use('/api/dashboard', require('./routes/dashboardRoutes'));
-app.use('/api/users', require('./routes/userRoutes'));
-app.use('/api/settings', require('./routes/settingsRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/books', requireAuth, require('./routes/bookRoutes'));
+app.use('/api/openlibrary', requireAuth, require('./routes/openLibraryRoutes'));
+app.use('/api/search-history', requireAuth, require('./routes/searchHistoryRoutes'));
+app.use('/api/favorites', requireAuth, require('./routes/favoriteRoutes'));
+app.use('/api/categories', requireAuth, require('./routes/categoryRoutes'));
+app.use('/api/dashboard', requireAuth, require('./routes/dashboardRoutes'));
+app.use('/api/users', requireAuth, require('./routes/userRoutes'));
+app.use('/api/settings', requireAuth, require('./routes/settingsRoutes'));
 app.use('/api', notFound);
 
 app.use(express.static(path.join(__dirname, '..', 'frontend')));

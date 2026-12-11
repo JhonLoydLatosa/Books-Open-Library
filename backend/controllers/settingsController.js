@@ -1,5 +1,4 @@
 const db = require('../config/db');
-const CURRENT_USER_ID = require('../config/currentUser');
 const { ApiError, ok } = require('../utils/http');
 
 const CHOICES = {
@@ -10,7 +9,7 @@ const CHOICES = {
 const FLAGS = ['compact_mode', 'notifications_enabled', 'notify_success', 'notify_badge'];
 
 exports.get = async (req, res) => {
-  const { rows } = await db.query('SELECT * FROM user_settings WHERE user_id = $1', [CURRENT_USER_ID]);
+  const { rows } = await db.query('SELECT * FROM user_settings WHERE user_id = $1', [req.user.id]);
   if (!rows[0]) throw new ApiError(404, 'Settings not found. Run "npm run db:seed".');
   ok(res, rows[0]);
 };
@@ -39,7 +38,7 @@ exports.update = async (req, res) => {
   const { rows } = await db.query(
     `UPDATE user_settings SET ${assignments.join(', ')}, updated_at = CURRENT_TIMESTAMP
      WHERE user_id = $${columns.length + 1} RETURNING *`,
-    [...values, CURRENT_USER_ID]
+    [...values, req.user.id]
   );
   if (!rows[0]) throw new ApiError(404, 'Settings not found. Run "npm run db:seed".');
   ok(res, rows[0], 'Settings saved.');

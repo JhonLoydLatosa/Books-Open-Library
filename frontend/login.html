@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login | cahier.</title>
+    <link rel="icon" href="assets/icons/logo.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/account.css" />
+  </head>
+  <body class="account-page">
+    <header class="account-header"><a class="account-brand" href="/" aria-label="cahier. home"><img src="assets/icons/logo.svg" alt="" width="40" height="40" />cahier.</a></header>
+    <main class="account-main">
+      <section class="account-card">
+        <a class="account-back" href="/">&#8592; Back to home</a>
+        <p class="eyebrow">Your reading space awaits</p>
+        <h1>Welcome Back!</h1>
+        <p class="account-description">Sign in to continue managing your personal library.</p>
+        <div class="account-notice" id="account-message" role="status">Sign in with your cahier. account or Google.</div>
+        <form id="login-form" novalidate>
+          <label class="field">Email Address<input name="email" type="email" autocomplete="email" required /></label>
+          <label class="field password-field">Password<span class="password-control"><input name="password" type="password" autocomplete="current-password" required /><button type="button" data-toggle-password aria-label="Show password">Show</button></span></label>
+          <div class="account-options"><label class="check"><input name="remember" type="checkbox" /> Remember me</label><a href="/forgot-password.html">Forgot password?</a></div>
+          <button class="button button-blue account-submit" type="submit">Login</button>
+          <a class="button google-button" href="/api/auth/google">Continue with Google</a>
+        </form>
+        <p class="account-switch">New to cahier.? <a href="/signup.html">Create an account</a></p>
+      </section>
+      <aside class="account-art"><span class="account-art-icon">&#10022;</span><h2>Every story has a place.</h2><p>Keep the books you love close and your next read within reach.</p><div class="account-books"><i></i><i></i><i></i><i></i><i></i></div></aside>
+    </main>
+    <footer class="site-footer"><span>&copy; <span data-current-year></span> cahier. All rights reserved.</span><a href="/">Home</a></footer>
+    <script src="js/footer.js"></script>
+    <script type="module" src="js/account-auth.js"></script>
+  </body>
+</html>

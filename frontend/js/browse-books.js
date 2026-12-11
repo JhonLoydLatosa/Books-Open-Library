@@ -144,6 +144,26 @@ export async function init(root) {
 
   results.innerHTML = empty('Find your next book', 'Search millions of records on Open Library.');
   categories = await api.categories().catch(() => []);
+  const history = root.querySelector('#search-history');
+  async function renderHistory() {
+    const items = await api.searchHistory();
+    history.innerHTML = items.length
+      ? `<div class="panel search-history"><div class="section-head"><h3>Recent searches</h3><button type="button" class="button button-soft" data-clear-history>Clear</button></div><div class="actions">${items.slice(0, 8).map((item) => `<button type="button" class="button button-soft" data-history-query="${esc(item.query)}">${esc(item.query)}</button>`).join('')}</div></div>`
+      : '';
+  }
+  history.addEventListener('click', async (event) => {
+    if (event.target.matches('[data-clear-history]')) {
+      await api.clearSearchHistory();
+      await renderHistory();
+      return;
+    }
+    const query = event.target.closest('[data-history-query]');
+    if (query) {
+      form.elements.q.value = query.dataset.historyQuery;
+      await search(1);
+    }
+  });
+  await renderHistory();
   if (memory.values) {
     for (const [name, value] of Object.entries(memory.values)) form.elements[name].value = value;
     await search(1);

@@ -4,10 +4,42 @@ CREATE TABLE IF NOT EXISTS users (
     id            SERIAL PRIMARY KEY,
     full_name     VARCHAR(100) NOT NULL,
     email         VARCHAR(255) NOT NULL UNIQUE,
+    password_hash TEXT,
+    google_sub    VARCHAR(255) UNIQUE,
     profile_image TEXT,
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub VARCHAR(255);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    id         TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    remember   BOOLEAN NOT NULL DEFAULT FALSE,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMP NOT NULL,
+    used_at    TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS search_history (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    query      VARCHAR(200) NOT NULL,
+    filters    JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_search_history_user ON search_history(user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS categories (
     id          SERIAL PRIMARY KEY,
@@ -18,7 +50,8 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE TABLE IF NOT EXISTS books (
     id               SERIAL PRIMARY KEY,
-    open_library_key VARCHAR(40) UNIQUE,
+    user_id          INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    open_library_key VARCHAR(40),
     title            VARCHAR(300) NOT NULL CHECK (btrim(title) <> ''),
     author           VARCHAR(300),
     description      TEXT,
@@ -33,6 +66,11 @@ CREATE TABLE IF NOT EXISTS books (
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE books ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
+UPDATE books SET user_id = 1 WHERE user_id IS NULL;
+ALTER TABLE books DROP CONSTRAINT IF EXISTS books_open_library_key_key;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_books_user_open_library_key ON books(user_id, open_library_key) WHERE open_library_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_books_user ON books(user_id);
 
 CREATE TABLE IF NOT EXISTS favorites (
     id         SERIAL PRIMARY KEY,

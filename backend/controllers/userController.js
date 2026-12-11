@@ -1,5 +1,4 @@
 const db = require('../config/db');
-const CURRENT_USER_ID = require('../config/currentUser');
 const { ApiError, ok } = require('../utils/http');
 const { text, isHttpUrl } = require('../utils/validate');
 
@@ -7,7 +6,7 @@ const FIELDS = 'id, full_name, email, profile_image, created_at, updated_at';
 const DATA_IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 exports.get = async (req, res) => {
-  const { rows } = await db.query(`SELECT ${FIELDS} FROM users WHERE id = $1`, [CURRENT_USER_ID]);
+  const { rows } = await db.query(`SELECT ${FIELDS} FROM users WHERE id = $1`, [req.user.id]);
   if (!rows[0]) throw new ApiError(404, 'Profile not found. Run "npm run db:seed".');
   ok(res, rows[0]);
 };
@@ -26,7 +25,7 @@ exports.update = async (req, res) => {
   const { rows } = await db.query(
     `UPDATE users SET full_name = $1, email = $2, profile_image = $3, updated_at = CURRENT_TIMESTAMP
      WHERE id = $4 RETURNING ${FIELDS}`,
-    [name, email, image, CURRENT_USER_ID]
+    [name, email, image, req.user.id]
   );
   ok(res, rows[0], 'Profile saved.');
 };

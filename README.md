@@ -1,4 +1,4 @@
-# CAHIER: Personal Library Management System
+# cahier. Personal Library Management System
 
 Discover books through Open Library and manage your own collection.
 
@@ -27,8 +27,12 @@ npm run db:setup            # creates cahier_db, the tables and the sample data
 npm start
 ```
 
-Open <http://localhost:3000>. The Express server serves both the API and the frontend,
-so do not open `index.html` directly or use Live Server.
+Open <http://localhost:3000> for the landing page. Login and signup pages are available
+at `/login.html` and `/signup.html`. The existing library application is at
+`/app.html`. The Express server serves both the API and frontend, so do not open HTML
+files directly or use Live Server.
+
+The seeded demo account is `reader@cahier.local` with password `password123`.
 
 ## Commands (run inside `backend/`)
 
@@ -83,10 +87,10 @@ Failure: `{ "success": false, "error": { "message": "...", "details": {} } }`.
 
 ## Limitations
 
-- No sign-in. There is one local profile, and the server listens only on your own computer
-  (`HOST=127.0.0.1`). Do not expose it to a network without adding authentication.
-- Duplicate prevention uses the Open Library identifier, so a manual entry and an
-  Open Library copy of the same title can both exist.
+- Password reset links are logged only in development. Configure a production email provider
+  before sending reset emails in a deployed environment.
+- Google Sign-In requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- Duplicate prevention is enforced per user and Open Library identifier.
 
 ## Troubleshooting
 

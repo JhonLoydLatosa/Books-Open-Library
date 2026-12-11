@@ -25,9 +25,16 @@ router.get('/search', async (req, res) => {
 
   // Mark results that are already saved. Nothing is written to the database here.
   const keys = result.books.map((book) => book.open_library_key);
-  const { rows } = await db.query('SELECT id, open_library_key FROM books WHERE open_library_key = ANY($1)', [keys]);
+  const { rows } = await db.query(
+    'SELECT id, open_library_key FROM books WHERE user_id = $1 AND open_library_key = ANY($2)',
+    [req.user.id, keys]
+  );
   const saved = new Map(rows.map((row) => [row.open_library_key, row.id]));
   const books = result.books.map((book) => ({ ...book, saved_id: saved.get(book.open_library_key) ?? null }));
+  await db.query(
+    'INSERT INTO search_history (user_id, query, filters) VALUES ($1, $2, $3)',
+    [req.user.id, term, JSON.stringify({ type: one(req.query.type), sort: one(req.query.sort), language: one(req.query.language), year_from: year(req.query.year_from), year_to: year(req.query.year_to) })]
+  );
 
   ok(res, { books, total: result.total, page, has_more: page * limit < result.total });
 });

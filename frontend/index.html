@@ -1,95 +1,139 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CAHIER | Personal Library</title>
+    <title>cahier. | Your Personal Library</title>
     <link rel="icon" href="assets/icons/logo.svg" />
     <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/dashboard.css" />
-    <link rel="stylesheet" href="css/books.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/landing.css" />
   </head>
-  <body>
-    <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#/dashboard"
+  <body class="landing-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="landing-header">
+      <a class="brand" href="#home" aria-label="cahier. home"
         ><img src="assets/icons/logo.svg" alt="" width="40" height="40" /><span
-          >CAHIER</span
+          >cahier.</span
         ></a
       >
-      <nav aria-label="Main">
-        <ul>
-          <li>
-            <a href="#/dashboard" data-page="dashboard"
-              ><span data-icon="home"></span>Dashboard</a
-            >
-          </li>
-          <li>
-            <a href="#/browse-books" data-page="browse-books"
-              ><span data-icon="search"></span>Browse Books</a
-            >
-          </li>
-          <li>
-            <a href="#/my-library" data-page="my-library"
-              ><span data-icon="library"></span>My Library</a
-            >
-          </li>
-          <li>
-            <a href="#/favorites" data-page="favorites"
-              ><span data-icon="heart"></span>Favorites</a
-            >
-          </li>
-          <li>
-            <a href="#/categories" data-page="categories"
-              ><span data-icon="grid"></span>Categories</a
-            >
-          </li>
-          <li>
-            <a href="#/settings" data-page="settings"
-              ><span data-icon="settings"></span>Settings</a
-            >
-          </li>
-        </ul>
-      </nav>
-    </aside>
-    <div class="scrim" id="scrim" hidden></div>
-    <div class="shell">
-      <header class="topbar">
-        <button
-          type="button"
-          class="icon-button menu-button"
-          id="menu-button"
-          aria-label="Open menu"
-          aria-expanded="false"
-          aria-controls="sidebar"
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a><a href="#features">Features</a
+          ><a href="#about">About</a
+          ><a class="nav-login" href="/login.html">Login</a
+          ><a class="button button-peach nav-cta" href="/signup.html"
+          >Get Started</a
         >
-          <span data-icon="menu"></span>
-        </button>
-        <h1 id="page-title">Dashboard</h1>
-        <div class="topbar-actions">
-          <div class="notification-area">
-            <button
-              type="button"
-              class="icon-button"
-              id="bell-button"
-              aria-label="Notifications"
-              aria-expanded="false"
-            >
-              <span data-icon="bell"></span
-              ><span class="badge" id="bell-badge" hidden></span>
-            </button>
-            <div class="dropdown" id="bell-panel" hidden></div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow">A little more room for every story</p>
+          <h1>Your Personal Library,<br /><em>All in One Place.</em></h1>
+          <p class="hero-description">
+            Discover new books, organize your collection, track your reading
+            progress, and keep your favorite stories close with cahier.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-blue" id="explore-library" href="/login.html"
+              >Explore Your Library <span aria-hidden="true">&#8594;</span></a
+            ><a class="button button-peach" href="/signup.html">Get Started</a>
           </div>
-          <a class="profile-chip" href="#/settings" aria-label="Your profile"
-            ><span class="avatar" id="avatar"></span
-            ><span id="profile-name"></span
-          ></a>
+          <div class="hero-note">
+            <span aria-hidden="true">&#10022;</span> Your reading life,
+            thoughtfully gathered.
+          </div>
         </div>
-      </header>
-      <main id="main" tabindex="-1"></main>
-    </div>
-    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-    <script type="module" src="js/navigation.js"></script>
+        <div
+          class="hero-art"
+          aria-label="Illustration of a cozy reading nook with colorful books"
+          role="img"
+        >
+          <div class="art-sun"></div>
+          <div class="art-plant">&#10039;</div>
+          <div class="art-shelf">
+            <div class="book book-one"></div>
+            <div class="book book-two"></div>
+            <div class="book book-three"></div>
+            <div class="book book-four"></div>
+            <div class="book book-five"></div>
+            <div class="shelf-line"></div>
+          </div>
+          <div class="art-caption">
+            <span class="caption-mark">&#10022;</span
+            ><span
+              ><strong>Make space for stories</strong
+              ><small>One page at a time</small></span
+            >
+          </div>
+          <div class="art-star star-one">&#10022;</div>
+          <div class="art-star star-two">&#10023;</div>
+        </div>
+      </section>
+      <section class="features-section" id="features">
+        <div class="section-heading">
+          <p class="eyebrow">Everything in its place</p>
+          <h2>A home for your reading life</h2>
+          <p>From that next great read to the books you already love.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon">&#9906;</span>
+            <h3>Discover Books</h3>
+            <p>Search and explore books from Open Library.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">&#9638;</span>
+            <h3>Manage Your Library</h3>
+            <p>Save, edit, organize, and remove your books.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">&#9825;</span>
+            <h3>Favorites Collection</h3>
+            <p>Keep your most-loved stories close at hand.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">&#9719;</span>
+            <h3>Reading Progress</h3>
+            <p>See what you are reading and what you have finished.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">&#9636;</span>
+            <h3>Book Categories</h3>
+            <p>Arrange your collection by the genres you enjoy.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">&#9788;</span>
+            <h3>Personalized Experience</h3>
+            <p>Make your profile and reading space your own.</p>
+          </article>
+        </div>
+      </section>
+      <section class="about-section" id="about">
+        <div class="about-mark">
+          <img src="assets/icons/logo.svg" alt="" width="64" height="64" />
+        </div>
+        <div>
+          <p class="eyebrow">A library that feels like yours</p>
+          <h2>Meet cahier.</h2>
+          <p>
+            cahier. is your personal library management space: a calm place to
+            find books, care for your collection, and keep track of the stories
+            that stay with you.
+          </p>
+          <a href="/signup.html" class="text-link"
+            >Start your collection <span aria-hidden="true">&#8594;</span></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span
+        >&copy; <span data-current-year></span> cahier. All rights
+        reserved.</span
+      ><a href="#home">Back to top &#8593;</a>
+    </footer>
+    <script src="js/footer.js"></script>
+    <script type="module" src="js/landing-auth.js"></script>
   </body>
 </html>

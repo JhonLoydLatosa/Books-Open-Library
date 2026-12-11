@@ -30,13 +30,20 @@ global.fetch = async (input, options) => {
 let server;
 let base;
 let db;
+let cookie = '';
+let testUser;
 
 async function call(method, url, body) {
   const response = await realFetch(base + url, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers: {
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
+  const setCookie = response.headers.get('set-cookie');
+  if (setCookie) cookie = setCookie.split(';')[0];
   return { status: response.status, ...(await response.json()) };
 }
 
@@ -52,6 +59,13 @@ test.before(async () => {
   db = require('../config/db');
   server = require('../app').listen(0);
   base = `http://localhost:${server.address().port}/api`;
+  const registered = await call('POST', '/auth/register', {
+    full_name: 'Test Reader',
+    email: 'test@example.com',
+    password: 'password123',
+    confirm_password: 'password123',
+  });
+  testUser = registered.data;
 });
 
 test.after(async () => {
@@ -62,7 +76,7 @@ test.after(async () => {
 test('connects to PostgreSQL with seeded data', async () => {
   assert.equal((await call('GET', '/health')).data.database, 'connected');
   assert.equal((await call('GET', '/categories')).data.length, 8);
-  assert.equal((await call('GET', '/books')).data.length, 4);
+  assert.equal((await call('GET', '/books')).data.length, 0);
 });
 
 test('searches Open Library without saving anything', async () => {
@@ -70,7 +84,7 @@ test('searches Open Library without saving anything', async () => {
   assert.equal(result.data.books[0].cover_url, 'https://covers.openlibrary.org/b/id/42-M.jpg');
   assert.equal(result.data.books[0].suggested_category, 'Fantasy');
   assert.equal(result.data.books[0].saved_id, null);
-  assert.equal((await call('GET', '/books')).data.length, 4);
+  assert.equal((await call('GET', '/books')).data.length, 0);
   assert.equal((await call('GET', '/openlibrary/book/OL1W')).data.description, 'From the fixture.');
 });
 
@@ -97,19 +111,22 @@ test('prevents duplicate Open Library books', async () => {
 });
 
 test('adds and removes favorites without deleting the book', async () => {
-  assert.equal((await call('POST', '/favorites/1')).status, 201);
-  assert.equal((await call('POST', '/favorites/1')).status, 200);
+  const created = await call('POST', '/books', { title: 'Favorite Fixture' });
+  assert.equal(created.status, 201);
+  const bookId = created.data.id;
+  assert.equal((await call('POST', `/favorites/${bookId}`)).status, 201);
+  assert.equal((await call('POST', `/favorites/${bookId}`)).status, 200);
   assert.equal((await call('GET', '/favorites')).data.length, 1);
-  assert.equal((await call('DELETE', '/favorites/1')).status, 200);
+  assert.equal((await call('DELETE', `/favorites/${bookId}`)).status, 200);
   assert.equal((await call('GET', '/favorites')).data.length, 0);
-  assert.equal((await call('GET', '/books/1')).status, 200);
+  assert.equal((await call('GET', `/books/${bookId}`)).status, 200);
 });
 
 test('filters by category, search and status', async () => {
   const { data } = await call('GET', '/categories/2/books');
-  assert.deepEqual(data.books.map((book) => book.title), ['The Hobbit']);
+  assert.deepEqual(data.books.map((book) => book.title), []);
   assert.equal((await call('GET', '/categories/2/books?search=zzz')).data.books.length, 0);
-  assert.equal((await call('GET', '/books?status=Completed')).data.length, 1);
+  assert.equal((await call('GET', '/books?status=Completed')).data.length, 0);
   assert.equal((await call('GET', '/books?search=%25')).data.length, 0);
 });
 
@@ -126,7 +143,7 @@ test('dashboard statistics follow the database', async () => {
 test('counts consecutive reading days', async () => {
   await db.query("DELETE FROM activity_logs");
   await db.query(`INSERT INTO activity_logs (user_id, activity_type, description, created_at)
-    SELECT 1, 'reading_logged', 'x', CURRENT_DATE - n + TIME '12:00' FROM unnest(ARRAY[1, 2, 4]) n`);
+    SELECT $1, 'reading_logged', 'x', CURRENT_DATE - n + TIME '12:00' FROM unnest(ARRAY[1, 2, 4]) n`, [testUser.id]);
   assert.equal((await call('GET', '/dashboard/stats')).data.reading_streak, 2);
   assert.equal((await call('POST', '/dashboard/reading-log')).data.days, 3);
   assert.equal((await call('POST', '/dashboard/reading-log')).data.days, 3);
@@ -139,6 +156,29 @@ test('saves profile and settings', async () => {
   const settings = (await call('GET', '/settings')).data;
   assert.equal(settings.theme, 'dark');
   assert.equal(settings.notifications_enabled, false);
+});
+
+test('registers and logs in an account', async () => {
+  const registered = await call('POST', '/auth/register', {
+    full_name: 'New Reader',
+    email: 'new@example.com',
+    password: 'password123',
+    confirm_password: 'password123',
+  });
+  assert.equal(registered.status, 201);
+  assert.equal(registered.data.email, 'new@example.com');
+
+  assert.equal((await call('POST', '/auth/login', {
+    email: 'new@example.com',
+    password: 'wrong-password',
+  })).status, 401);
+
+  const loggedIn = await call('POST', '/auth/login', {
+    email: 'new@example.com',
+    password: 'password123',
+  });
+  assert.equal(loggedIn.status, 200);
+  assert.equal(loggedIn.data.full_name, 'New Reader');
 });
 
 test('rejects bad input and reports failures', async () => {

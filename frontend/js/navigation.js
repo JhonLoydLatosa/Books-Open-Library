@@ -1,7 +1,7 @@
 /* App shell: hash routing, sidebar, notifications and saved preferences. */
 import { api } from './api.js';
 import { icon } from './icons.js';
-import { state, esc, formatDate, empty, loading, showError, toast } from './ui.js';
+import { state, esc, formatDate, empty, loading, showError, toast, openModal } from './ui.js';
 import * as dashboard from './dashboard.js';
 import * as browse from './browse-books.js';
 import * as library from './my-library.js';
@@ -44,7 +44,7 @@ async function route() {
     else link.removeAttribute('aria-current');
   });
   $('page-title').textContent = page.title;
-  document.title = `${page.title} | CAHIER`;
+  document.title = `${page.title} | cahier.`;
   setMenu(false);
   $('bell-panel').hidden = true;
 
@@ -147,6 +147,13 @@ function setMenu(open) {
 
 async function start() {
   document.querySelectorAll('[data-icon]').forEach((node) => { node.innerHTML = icon(node.dataset.icon); });
+  try {
+    const user = await api.me();
+    state.profile = user;
+  } catch {
+    window.location.replace('/login.html');
+    return;
+  }
   $('menu-button').addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
   $('scrim').addEventListener('click', () => setMenu(false));
   $('sidebar').addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
@@ -159,6 +166,22 @@ async function start() {
     if (event.key === 'Escape') { setMenu(false); $('bell-panel').hidden = true; }
   });
   window.addEventListener('hashchange', () => { route(); refreshBadge(); });
+  $('logout-button').addEventListener('click', async () => {
+    const { dialog, close } = openModal('Confirm Logout', `
+      <p>Are you sure you want to logout?</p>
+      <div class="actions">
+        <button type="button" class="button button-plain" data-cancel>Cancel</button>
+        <button type="button" class="button button-danger" data-confirm>Logout</button>
+      </div>`);
+    dialog.querySelector('[data-cancel]').addEventListener('click', close);
+    dialog.querySelector('[data-confirm]').addEventListener('click', async () => {
+      close();
+      try { await api.logout(); } catch {}
+      for (const key of Object.keys(localStorage)) if (key.startsWith('cahier')) localStorage.removeItem(key);
+      sessionStorage.clear();
+      window.location.replace('/');
+    });
+  });
 
   const [prefs, profile] = await Promise.allSettled([api.settings(), api.profile()]);
   if (prefs.status === 'fulfilled') state.settings = prefs.value;
@@ -171,3 +194,4 @@ async function start() {
 }
 
 start();
+
